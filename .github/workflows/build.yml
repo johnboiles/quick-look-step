@@ -1,84 +1,152 @@
-name: Build and Notarize
+name: Build and test QuickLookStep
 
 on:
   push:
-    branches:
-      - main
-      - master
-    tags:
-      - "release/v*"
+    branches: [main, release-build/1.6.1]
   pull_request:
+    branches: [main]
+
   workflow_dispatch:
+    inputs:
+      release_id:
+        description: Numeric ID of the QuickLookStep 1.6.1 draft release
+        required: true
+        type: string
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
-    runs-on: macos-latest
-
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 120
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Select Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: latest-stable
-
-      - name: Import signing certificate
-        if: github.event_name != 'pull_request'
-        uses: apple-actions/import-codesign-certs@v7
-        with:
-          p12-file-base64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
-          p12-password: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
-
-      - name: Archive
+      - uses: actions/checkout@v4
+      - name: Check Apple Silicon toolchain
         run: |
-          xcodebuild \
-            -project QuickLookStep/QuickLookStep.xcodeproj \
-            -scheme QuickLookStep \
-            -configuration Release \
-            -destination "generic/platform=macOS" \
-            -archivePath "$PWD/build/QuickLookStep.xcarchive" \
-            archive
+          test "$(uname -m)" = arm64
+          rustup update stable --no-self-update
+          command -v cmake ninja python3
+      - name: Build Open CASCADE, run format tests and compile the app
+        run: make test app
 
-      - name: Package app
-        run: |
-          APP_PATH="$PWD/build/QuickLookStep.xcarchive/Products/Applications/QuickLookStep.app"
-          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$PWD/build/QuickLookStep.zip"
-
-      - name: Notarize
-        if: startsWith(github.ref, 'refs/tags/release/v')
+  notarize:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'johnboiles/quick-look-step' && github.ref == 'refs/heads/release-build/1.6.1'
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      SUBMISSION_SHA256: 8dc988d28463f3d685d1144278aafa5b56a97ec58589b8db34b3576086b87146
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/stepfast/native
+            vendor/stepfast/fixtures/generated
+      - name: Download the pinned draft asset
         env:
-          APPSTORE_CONNECT_API_KEY_ID: ${{ secrets.APPSTORE_CONNECT_API_KEY_ID }}
-          APPSTORE_CONNECT_API_ISSUER_ID: ${{ secrets.APPSTORE_CONNECT_API_ISSUER_ID }}
-          APPSTORE_CONNECT_API_PRIVATE_KEY: ${{ secrets.APPSTORE_CONNECT_API_PRIVATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ inputs.release_id }}
         run: |
-          API_KEY_PATH="$RUNNER_TEMP/AuthKey_${APPSTORE_CONNECT_API_KEY_ID}.p8"
-          echo "$APPSTORE_CONNECT_API_PRIVATE_KEY" > "$API_KEY_PATH"
-          xcrun notarytool submit "$PWD/build/QuickLookStep.zip" \
-            --key "$API_KEY_PATH" \
-            --key-id "$APPSTORE_CONNECT_API_KEY_ID" \
-            --issuer "$APPSTORE_CONNECT_API_ISSUER_ID" \
-            --wait
-
-      - name: Staple
-        if: startsWith(github.ref, 'refs/tags/release/v')
+          [[ "$RELEASE_ID" =~ ^[0-9]+$ ]]
+          cd "$RUNNER_TEMP"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" > release.json
+          asset_id=$(jq -er '
+            select(.draft == true and .tag_name == "release/v1.6.1")
+            | [.assets[] | select(.name == "QuickLookStep-submit.zip" and .state == "uploaded")]
+            | select(length == 1) | .[0].id' release.json)
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" > QuickLookStep-submit.zip
+          printf '%s  %s\n' "$SUBMISSION_SHA256" QuickLookStep-submit.zip | shasum -a 256 -c -
+          ditto -x -k QuickLookStep-submit.zip staged
+      - name: Verify signatures, bundle versions and minimum OS
         run: |
-          APP_PATH="$PWD/build/QuickLookStep.xcarchive/Products/Applications/QuickLookStep.app"
-          xcrun stapler staple "$APP_PATH"
-          rm -f "$PWD/build/QuickLookStep.zip"
-          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$PWD/build/QuickLookStep.zip"
-
-      - name: Upload app
-        uses: actions/upload-artifact@v7
+          cd "$RUNNER_TEMP/staged"
+          app=QuickLookStep.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          for name in QuickLookStep StepPreview StepThumbnail; do
+            bundle="$app"
+            id=com.johnboiles.QuickLookStep
+            if [[ "$name" != QuickLookStep ]]; then
+              bundle="$app/Contents/PlugIns/$name.appex"
+              id="$id.$name"
+            fi
+            plist="$bundle/Contents/Info.plist"
+            [[ "$(plutil -extract CFBundleIdentifier raw "$plist")" == "$id" ]]
+            [[ "$(plutil -extract CFBundleVersion raw "$plist")" == 1810 ]]
+            [[ "$(plutil -extract CFBundleShortVersionString raw "$plist")" == 1.6.1 ]]
+            [[ "$(plutil -extract LSMinimumSystemVersion raw "$plist")" == 14.6 ]]
+            codesign -d --entitlements :- "$bundle" 2>/dev/null | plutil -convert json -o - - | \
+              jq -e '. == {"com.apple.security.app-sandbox": true, "com.apple.security.files.user-selected.read-only": true}'
+            binary="$bundle/Contents/MacOS/$name"
+            [[ "$(lipo -archs "$binary")" == arm64 ]]
+            [[ "$(xcrun vtool -show-build "$binary" | awk '$1 == "minos" {print $2}')" == 14.6 ]]
+            for signed in "$bundle" "$bundle/Contents/Frameworks/libstepfast_occt.dylib"; do
+              codesign -dv --verbose=4 "$signed" 2> signing.txt
+              grep -Fx 'Authority=Developer ID Application: John Boiles (62G85M9ZN5)' signing.txt
+              grep -Fx 'TeamIdentifier=62G85M9ZN5' signing.txt
+              grep -E '^Timestamp=.+' signing.txt
+              grep -F '(runtime)' signing.txt
+            done
+          done
+      - name: Open the app and mesh a STEP box with its shipped library on macOS 15
+        run: |
+          [[ "$(uname -m)" == arm64 ]]
+          [[ "$(sw_vers -productVersion | cut -d. -f1)" == 15 ]]
+          sw_vers
+          app="$RUNNER_TEMP/staged/QuickLookStep.app"
+          fixture="$PWD/vendor/stepfast/fixtures/generated/box.step"
+          libdir="$app/Contents/Frameworks"
+          cat > "$RUNNER_TEMP/box.c" <<'C'
+          #include <assert.h>
+          #include <stdio.h>
+          #include "stepfast.h"
+          int main(int argc, char **argv) {
+              assert(argc == 2 && sf_abi_version() == 2);
+              assert(sf_config_size() == sizeof(SfConfig) && sf_stats_size() == sizeof(SfStats));
+              SfModel *box = sf_load(argv[1], NULL);
+              SfData data = {0};
+              assert(box && sf_get_data(box, &data) && data.stats.status == 0);
+              assert(data.stats.solids == 1 && data.stats.faces_meshed == 6);
+              assert(data.stats.triangles == 12 && data.positions && data.indices);
+              for (int i = 0; i < 3; ++i) {
+                  assert(data.stats.bbox_min[i] == 0 && data.stats.bbox_max[i] == (i + 1) * 10);
+              }
+              printf("%s loaded box.step with six faces and twelve triangles\n", sf_backend_version());
+              sf_free(box);
+          }
+          C
+          xcrun clang -Ivendor/stepfast/native "$RUNNER_TEMP/box.c" -L"$libdir" -lstepfast_occt \
+            -Xlinker -rpath -Xlinker "$libdir" -o "$RUNNER_TEMP/box"
+          "$RUNNER_TEMP/box" "$fixture"
+          open -gj -a "$app" "$fixture"
+          sleep 3
+          swift -e '
+            import AppKit
+            let expected = URL(fileURLWithPath: CommandLine.arguments[1]).resolvingSymlinksInPath()
+            let running = NSRunningApplication.runningApplications(withBundleIdentifier: "com.johnboiles.QuickLookStep")
+            guard running.contains(where: { $0.bundleURL?.resolvingSymlinksInPath().path == expected.path }) else { exit(1) }
+          ' "$app"
+      - name: Submit to Apple and verify acceptance
+        env:
+          ASC_KEY_ID: ${{ secrets.APPSTORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APPSTORE_CONNECT_API_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APPSTORE_CONNECT_API_PRIVATE_KEY }}
+        run: |
+          cd "$RUNNER_TEMP"
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/notary-key.XXXXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$ASC_PRIVATE_KEY" > "$key"
+          unset ASC_PRIVATE_KEY
+          printf '%s  %s\n' "$SUBMISSION_SHA256" QuickLookStep-submit.zip | shasum -a 256 -c -
+          xcrun notarytool submit QuickLookStep-submit.zip --key "$key" --key-id "$ASC_KEY_ID" \
+            --issuer "$ASC_ISSUER_ID" --wait --timeout 45m --output-format json > notary-result.json
+          jq -er '[.id,.status] | @tsv' notary-result.json
+          jq -e '.status == "Accepted" and (.id | type == "string")' notary-result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: QuickLookStep
-          path: build/QuickLookStep.zip
-
-      - name: Create GitHub release
-        if: startsWith(github.ref, 'refs/tags/release/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: build/QuickLookStep.zip
+          name: notary-result-1.6.1
+          path: ${{ runner.temp }}/notary-result.json
+          if-no-files-found: ignore
