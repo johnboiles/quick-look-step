@@ -32,6 +32,9 @@ jobs:
         run: make test app
 
   notarize:
+    # GitHub restricts draft-release reads to collaborators with push access.
+    permissions:
+      contents: write
     if: github.event_name == 'workflow_dispatch' && github.repository == 'johnboiles/quick-look-step' && github.ref == 'refs/heads/release-build/1.6.1'
     runs-on: macos-15
     timeout-minutes: 60
