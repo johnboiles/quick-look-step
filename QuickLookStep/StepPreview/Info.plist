@@ -15,7 +15,9 @@
 				<string>com.shapr3d.stp</string>
 				<string>a360.step</string>
 				<string>com.johnboiles.step</string>
+				<string>com.bambulab.step</string>
 				<string>com.johnboiles.3mf</string>
+				<string>com.bambulab.3mf</string>
 				<string>com.turbozen.3mf</string>
 				<string>org.freecad.fcstd</string>
 			</array>

@@ -14,6 +14,7 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.johnboiles.step</string>
+				<string>com.bambulab.step</string>
 			</array>
 			<key>LSTypeIsPackage</key>
 			<false/>
@@ -30,6 +31,7 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.johnboiles.3mf</string>
+				<string>com.bambulab.3mf</string>
 				<string>com.turbozen.3mf</string>
 			</array>
 			<key>LSTypeIsPackage</key>
