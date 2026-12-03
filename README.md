@@ -1,74 +1,37 @@
-# QuickLookStep.app
+# QuickLookStep
 
-> **_Fast_** QuickLook & Finder thumbnail support for STEP (`.step` / `.stp`) 3d model files on macOS.
->
-> Built with Swift + SwiftUI, SceneKit, and [Formlabs/foxtrot](https://github.com/Formlabs/foxtrot).
+Preview STEP, 3MF, and saved FreeCAD models on Apple Silicon Macs using Finder’s Quick Look panel, Finder thumbnails, or the standalone viewer. Select a model and press the spacebar in Finder. Drag another file into the app window to replace the open model.
 
-## ✨ What does it do?
+QuickLookStep 1.6.1 uses the Rust STEPfast core, Open CASCADE Technology 7.8.1, and SceneKit. STEPfast reads supported geometry and colors, and uses OCCT to tessellate more general boundary representations. The FreeCAD reader displays saved shapes. A preview can report partial geometry or approximate appearance. Bitmap textures, PMI annotations, and FreeCAD feature recomputation are outside the viewer’s current coverage.
 
-This allows you to **quickly** preview STEP files from Finder before opening them in your CAD tool. It will not render your STEP files as well as your CAD tool, but it will almost certainly open them faster!
+## Install
 
-https://github.com/user-attachments/assets/339781d5-3b7b-41c0-b411-d992e49ae5bc
-
-## 🚧 Requirements
-
-* macOS 14.6 (Sonoma) or newer
-* M1 or above CPU (Apple Silicon)
-
-## 💻 Installing
-
-You can either download `QuickLookStep.app` from the [Releases page](https://github.com/johnboiles/quick-look-step/releases) or via Homebrew:
+The app requires Apple Silicon and declares macOS 14.6 as its minimum deployment target. Install from the [QuickLookStep releases](https://github.com/johnboiles/quick-look-step/releases) or with Homebrew.
 
 ```sh
-brew tap johnboiles/homebrew-tap
-brew install quicklookstep
+brew install --cask johnboiles/tap/quicklookstep
 ```
 
-After installing, open `QuickLookStep.app` once to enable the extensions.
+Open QuickLookStep once to register the extensions. If Finder previews or thumbnails are disabled, enable both QuickLookStep extensions in System Settings. On Sonoma, look under Privacy & Security → Extensions → Quick Look. On newer systems, look under General → Login Items & Extensions.
 
-If for some reason the extensions aren't enabled automatically:
-* Open `System Settings` > `General` > `Login Items and Extensions`
-* Click the (i) next to `QuickLookStep`
-* Turn the switch on for both options under `QuickLookStep`
-* Cick `Done`
+## Build and test
 
-## 🕶️ Usage
-
-Open a Finder window and select a `.step` or `.stp` file. You should be able to preview it from Finder with Quick Look (using spacebar) or see the thumbnail in the sidebar in column view. `QuickLookStep.app` does _not_ need to be open for the extensions to work.
-
-## 🐞 Known issues
-
-* Some STEP files don't load. The underlying [Foxtrot](https://github.com/Formlabs/foxtrot) library doesn't like them.
-* Some STEP files have holes. Probably this is also a [Foxtrot](https://github.com/Formlabs/foxtrot) thing, but I could also be making a mistake in how I'm loading geometry to SceneKit. More testing against [Foxtrot](https://github.com/Formlabs/foxtrot) is needed. For this app, it's always better to be fast than perfect, but ideally it can be both 😀
-* The examples in the [Foxtrot README.md](https://github.com/Formlabs/foxtrot/blob/master/README.md) suggests Foxtrot supports textures. I don't have that hooked up in SceneKit yet.
-* Very large assemblies can take a long time to load and the extensions get stuck for a bit. Better timeouts could probably protect against this.
-
-## 🔫 Troubleshooting
-
-If you used older versions of `QuickLookStep.app` (especially <v1.5), make sure to delete them and to empty trash (`Finder` -> `Empty Trash...`). I've noticed macOS will sometimes try to use old extensions from the Trash! Then you should restart Finder:
+Use an Apple Silicon Mac with full Xcode selected, Rust 1.88 or newer, Python 3.11 or newer, CMake, and Ninja. Start in the repository root and use a checkout path without commas. The initial build downloads the pinned OCCT 7.8.1 archive and the locked Rust dependencies. The native build verifies the archive, applies the checked-in AP242 patch, and compiles the static OCCT toolkits with up to two jobs.
 
 ```sh
-killall Finder
+make test app
 ```
 
-If restarting Finder doesn't make it work, I run this to do everything I know to do to clear the macOS cache:
+The tests exercise the C interface through authored STEP, 3MF, and FCStd fixtures, including saved-shape placement, per-vertex colors, unsupported features, and partial previews. The unsigned development app is written to `build/Build/Products/Release/QuickLookStep.app`.
+
+To reuse a locally built provider, supply its absolute path. This skips the OCCT compilation and runs the same Rust tests and app build.
 
 ```sh
-pluginkit -r -u com.johnboiles.QuickLookStep.StepThumbnail
-pluginkit -r -u com.johnboiles.QuickLookStep.StepPreview
-pluginkit -a /Applications/QuickLookStep.app
-qlmanage -r
-qlmanage -r cache
-pluginkit -e use -i com.johnboiles.QuickLookStep.StepThumbnail
-pluginkit -e use -i com.johnboiles.QuickLookStep.StepPreview
-killall QuickLookUIService
-killall Finder
+make test app STEPFAST_BRIDGE=/absolute/path/to/libstepfast_occt.dylib
 ```
 
-And of course rebooting is also worth trying!
+For the corresponding OCCT sources and instructions for relinking the distributed native provider, download `stepfast-fresh-fcstd-source-relink.tar.gz` from the [1.6.1 release](https://github.com/johnboiles/quick-look-step/releases/tag/release/v1.6.1). The kit includes the official OCCT source archive, our patch, bridge source, compiled static libraries, headers, license notices, and `REBUILD.txt`.
 
-## 🤝 Contributing
+## Licenses
 
-Let's make this better together. Issues and PRs are welcome.
-
-This project is licensed under the terms of the **MIT License**. Do what you want with it but I don't guarantee it works. If you do something neat with it, I'd always appreciate a shoutout!
+QuickLookStep and STEPfast use the MIT license. The native provider includes OCCT under LGPL 2.1 with the [Open CASCADE exception](vendor/stepfast/patches/occt-7.8.1/ap242-invisible-item/OCCT_LGPL_EXCEPTION.txt). Bundled dependency notices accompany the app. [Third-party notices](QuickLookStep/QuickLookStep/STEPfast-ThirdPartyNotices.txt)

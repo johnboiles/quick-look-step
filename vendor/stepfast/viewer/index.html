@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>STEPfast · Mesh viewer</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e5ebf2;background:#0b111b;font-synthesis:none;--muted:#8b9aad;--line:#293444;--accent:#86dbc1}*{box-sizing:border-box}body{margin:0;overflow:hidden}button,label.button{font:inherit;font-size:12px;line-height:18px;color:inherit;background:#1a2534;border:1px solid #334255;border-radius:7px;padding:7px 11px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}button:hover,label.button:hover{background:#243349;border-color:#667b95}button:focus-visible,a:focus-visible,label.button:focus-within{outline:2px solid var(--accent);outline-offset:3px}button[aria-pressed=true]{background:#233f40;border-color:#5a9d90;color:#bbf5e4}button:disabled{opacity:.45;cursor:default}a{color:var(--accent)}#canvas{width:100%;height:100%;display:block;touch-action:none;outline:none;position:absolute;inset:0}#app{position:relative;width:100vw;height:100vh;height:100dvh}header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:16px;padding:20px 24px;background:linear-gradient(#0b111bf0,#0b111b00);pointer-events:none}.brand{font-size:17px;font-weight:750;letter-spacing:-.7px;white-space:nowrap}.brand span{color:var(--accent)}.separator{height:22px;width:1px;background:var(--line)}#filename{font-size:13px;color:#c3cedc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 480px)}.tag{display:inline-block;font-size:9px;color:var(--muted);border:1px solid var(--line);padding:3px 6px;border-radius:4px;letter-spacing:1px;font-weight:600;margin-left:7px;vertical-align:3px}header .actions{margin-left:auto;display:flex;gap:7px;pointer-events:auto}.icon{font-size:15px;margin-right:5px}input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}#panel{position:absolute;left:24px;top:85px;width:248px;border:1px solid #2b394999;border-radius:12px;background:#111b29ed;backdrop-filter:blur(14px);padding:17px 18px;max-height:calc(100vh - 172px);overflow:auto;box-shadow:0 12px 45px #0002}h2{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:var(--muted);margin:0 0 15px;font-weight:600}dl{margin:0}dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:10px 0}dt{font-size:12px;color:var(--muted)}dd{font-size:12px;font-variant-numeric:tabular-nums;margin:0;text-align:right;color:#dfe8f2;overflow-wrap:anywhere}.divider{height:1px;background:var(--line);margin:17px 0}#model-size{font-size:11px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}#coverage{font-size:11px;line-height:1.5;border-left:2px solid #647386;padding-left:10px;color:#a5b3c4;margin-top:13px;overflow-wrap:anywhere}#coverage.warning{border-color:#e8b269;color:#f2c389}#coverage.ok{border-color:#6dbba3;color:#a1d4c4}.small{font-size:10px;color:#708399;line-height:1.55;margin:11px 0 0}#benchmark{width:100%;margin-top:10px}#toolbar{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:7px;border:1px solid #304051;border-radius:11px;background:#111b29ee;backdrop-filter:blur(14px);white-space:nowrap}footer{position:absolute;right:24px;bottom:30px;text-align:right;color:#798da3;font-size:10px;line-height:1.6;pointer-events:none}#status{position:absolute;right:24px;top:85px;max-width:min(440px,calc(100vw - 310px));font-size:12px;line-height:1.6;color:#abb9cb;background:#111b29eb;border:1px solid #2b3949;border-radius:8px;padding:10px 14px;display:none;overflow-wrap:anywhere}#status.error{color:#f2b0a8;border-color:#904e4b}#empty{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:min(450px,calc(100vw - 40px));text-align:center}#empty .glyph{height:66px;width:66px;border:1px solid #38495b;border-radius:17px;display:grid;place-items:center;margin:0 auto 24px;background:#172334;color:var(--accent);font-size:29px}h1{font-size:26px;letter-spacing:-.7px;margin:0 0 12px;font-weight:600}#empty p{font-size:13px;line-height:1.7;color:var(--muted);margin:0 0 18px}code{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;display:inline-block;padding:10px 14px;background:#151f2d;border:1px solid var(--line);border-radius:7px;color:#c2d5e7;max-width:100%;overflow-wrap:anywhere}#drop{position:absolute;inset:10px;border:2px dashed var(--accent);border-radius:16px;background:#18352ef0;display:none;place-items:center;font-size:21px;pointer-events:none;z-index:10}#axes{position:absolute;right:24px;bottom:88px;width:76px;height:76px;pointer-events:none}#axis-label{position:absolute;right:30px;bottom:73px;color:#52677e;font-size:9px;letter-spacing:1px}.hidden{display:none!important}@media(max-width:760px){header{padding:16px}.tag,.separator,footer{display:none}#filename{max-width:calc(100vw - 270px);font-size:11px}#panel{left:16px;top:70px;width:202px;padding:14px;max-height:calc(100vh - 152px)}#status{right:16px;top:70px;max-width:calc(100vw - 244px)}#toolbar{bottom:16px}#axes,#axis-label{right:12px}#toolbar button{font-size:11px;padding:6px 9px}}@media(max-width:490px){#panel{width:178px;font-size:10px}#panel dt,#panel dd{font-size:10px}#status{top:auto;bottom:78px;max-width:calc(100vw - 32px)}#axes,#axis-label{display:none}header{gap:10px}.brand{font-size:15px}#filename{max-width:calc(100vw - 250px)}.tag{display:none}#panel .small{font-size:9px}header .actions{gap:4px}header button,header label.button{padding:5px 8px}}
+#status-message{white-space:pre-line}#status-details{margin-top:9px;color:#abb9cb}#status-details summary{font-size:11px;cursor:pointer}#status-details-text{margin-top:9px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:min(240px,40vh);overflow:auto;font-size:11px}
+</style>
+</head>
+<body>
+<main id="app">
+ <canvas id="canvas" tabindex="0" aria-label="3D mesh. Drag to orbit. Shift drag or right drag to pan. Scroll to zoom. F to fit, P to change projection."></canvas>
+ <header><div class="brand">STEP<span>fast</span><span class="tag">LOCAL VIEWER</span></div><div class="separator"></div><div id="filename">Mesh viewer</div><div class="actions"><button id="cancel-open" class="hidden">Cancel</button><button id="stats-toggle" aria-pressed="true" title="Toggle model statistics">Stats</button><label class="button"><span id="open-label">Open mesh</span><input id="file" type="file" accept=".sfmesh"></label></div></header>
+ <aside id="panel" class="hidden" aria-label="Model statistics">
+  <h2>Model</h2><dl><div><dt>Vertices</dt><dd id="vertices">—</dd></div><div><dt>Triangles</dt><dd id="triangles">—</dd></div><div><dt>Mesh size</dt><dd id="bytes">—</dd></div></dl><div id="model-size"></div><div id="coverage"></div>
+  <details id="source-details" class="hidden" style="margin-top:12px"><summary style="font-size:11px;color:var(--muted);cursor:pointer">Source details</summary><div id="source-details-text" style="margin-top:10px;font-size:10px;line-height:1.55;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto"></div></details>
+  <div id="cache-badge" class="hidden" style="margin-top:13px;color:var(--accent);font-size:11px"></div>
+  <details id="conversion" class="hidden" style="margin-top:14px"><summary id="conversion-title" style="font-size:11px;color:var(--muted);cursor:pointer">STEP conversion · CLI</summary><dl><div><dt id="read-label">Read / transfer</dt><dd id="cli-read">—</dd></div><div><dt id="mesh-label">Tessellation</dt><dd id="cli-mesh">—</dd></div><div><dt id="total-label">Validated mesh</dt><dd id="cli-total">—</dd></div></dl><p id="cli-settings" class="small"></p></details>
+  <div class="divider"></div><h2>Load timings</h2><dl><div><dt>Validate</dt><dd id="validate">—</dd></div><div><dt>Prepare vertices</dt><dd id="prepare">—</dd></div><div><dt>Upload · CPU</dt><dd id="upload">—</dd></div><div><dt>First frame · CPU</dt><dd id="first-frame">—</dd></div></dl><p class="small">CPU wall time. Upload and first frame measure command submission, not GPU completion. First frame includes file read or base64 decoding.</p>
+  <div class="divider"></div><h2>Frame benchmark</h2><dl><div><dt>Draw p50 / p95</dt><dd id="draw-timing">—</dd></div><div><dt>Frame p50 / p95</dt><dd id="frame-timing">—</dd></div><div><dt>Canvas</dt><dd id="resolution">—</dd></div></dl><button id="benchmark" disabled>Benchmark 120 frames</button><p id="benchmark-note" class="small">Draw = CPU submission. Frame = animation interval, limited by display refresh. Viewport stays fixed. Rendering otherwise runs only on changes.</p>
+ </aside>
+ <section id="empty"><div class="glyph" aria-hidden="true">◇</div><h1>Geometry, without the wait.</h1><p id="open-hint">Drop a <strong>.sfmesh</strong> file here, or open a mesh above.<br>To visualize a STEP file, generate a standalone page:</p><code>stepfast view model.step output.html</code><p id="privacy-hint" style="font-size:11px;margin-top:20px">Private by design. No network requests. No external libraries.<br>This page displays tessellated meshes; STEP conversion runs in the CLI.</p></section>
+ <div id="status" role="status" aria-live="polite"><div id="status-message"></div><details id="status-details" class="hidden"><summary>Conversion details</summary><div id="status-details-text"></div></details></div>
+ <nav id="toolbar" aria-label="View controls"><button id="fit" disabled title="Fit model (F)">Fit</button><button id="projection" disabled aria-pressed="false" title="Toggle orthographic projection (P)">Perspective</button><button id="edges" disabled aria-pressed="false" title="Overlay triangle edges (W)">Edges</button><button id="save" disabled title="Save the current rendered canvas as PNG">Save PNG</button></nav>
+ <canvas id="axes" width="152" height="152" aria-hidden="true"></canvas><div id="axis-label">Z UP</div><footer>DRAG TO ORBIT · SHIFT DRAG TO PAN<br>SCROLL TO ZOOM · F TO FIT</footer><div id="drop">Drop .sfmesh to inspect</div>
+</main>
+<script id="mesh-reader">
+/* Pure, DOM-independent reader. Keep this embedded so exported pages need no files. */
+const STEPFAST_MESH = (() => {
+ 'use strict';
+ const MAX_BYTES = 512 * 1024 * 1024;
+ // Conservative ordinary ranges for shader arithmetic. Other valid meshes keep
+ // double-precision CPU normalization, including off-center or tiny coordinates.
+ const RAW_MIN = 2 ** -60, RAW_MAX = 2 ** 60;
+ function parse(buffer,byteOffset=0,byteLength=buffer?.byteLength-byteOffset) {
+  if (!(buffer instanceof ArrayBuffer)) throw new Error('Expected an ArrayBuffer.');
+  if(!Number.isSafeInteger(byteOffset)||!Number.isSafeInteger(byteLength)||byteOffset<0||byteLength<0||byteOffset>buffer.byteLength||byteLength>buffer.byteLength-byteOffset)throw new Error('Mesh buffer window is outside the received data.');
+  if (byteLength > MAX_BYTES) throw new Error('Mesh exceeds the 512 MiB limit.');
+  if (byteLength < 88) throw new Error('Truncated mesh header (88 bytes required).');
+  const d = new DataView(buffer,byteOffset,byteLength);
+  if ([83,84,69,80,77,83,72,49].some((b,i) => d.getUint8(i) !== b)) throw new Error('Not an sfmesh v1 file (STEPMSH1). Convert STEP using the CLI.');
+  const vertexCount = d.getUint32(8,true), triangleCount = d.getUint32(12,true);
+  const expected = 88 + vertexCount * 40 + triangleCount * 12;
+  if (expected !== byteLength) throw new Error(`Mesh length mismatch: expected ${expected} bytes, received ${byteLength}.`);
+  if (vertexCount === 0 || triangleCount === 0) throw new Error('Mesh has no renderable triangles. Check CLI geometry coverage.');
+  const origin = [0,1,2].map(i => d.getFloat64(16+i*8,true));
+  const bounds = [0,1,2,3,4,5].map(i => d.getFloat64(40+i*8,true));
+  if (![...origin,...bounds].every(Number.isFinite)) throw new Error('Origin or bounds contain non-finite values.');
+  for(let j=0;j<3;j++) if(bounds[j] > bounds[j+3]) throw new Error('Minimum bounds exceed maximum bounds.');
+  // WebGL and typed arrays use host byte order. Decode on big-endian hosts or
+  // an unaligned external window; STWEB002 always supplies an aligned window.
+  const littleEndian = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+  const sharedTypedViews=littleEndian&&byteOffset%4===0;
+  const vertices = sharedTypedViews ? new Float32Array(buffer,byteOffset+88,vertexCount*10) : Float32Array.from({length:vertexCount*10},(_,i)=>d.getFloat32(88+i*4,true));
+  const indicesOffset = 88 + vertexCount*40;
+  const indices = sharedTypedViews ? new Uint32Array(buffer,byteOffset+indicesOffset,triangleCount*3) : Uint32Array.from({length:triangleCount*3},(_,i)=>d.getUint32(indicesOffset+i*4,true));
+  const lo = [Infinity,Infinity,Infinity], hi = [-Infinity,-Infinity,-Infinity];let hasTransparency=false,rawPositionRange=true,rawNormalRange=true;
+  for(let i=0;i<vertexCount;i++) {
+   const o=i*10;
+   for(let j=0;j<10;j++) if(!Number.isFinite(vertices[o+j])) throw new Error(`Vertex ${i} contains a non-finite value.`);
+   for(let j=6;j<10;j++) if(vertices[o+j]<0 || vertices[o+j]>1) throw new Error(`Vertex ${i} color is outside [0, 1].`);
+   if(vertices[o+9]<1)hasTransparency=true;
+   for(let j=0;j<3;j++) {const v=vertices[o+j],magnitude=Math.abs(v); if(v<lo[j])lo[j]=v; if(v>hi[j])hi[j]=v;if(magnitude!==0&&(magnitude<RAW_MIN||magnitude>RAW_MAX))rawPositionRange=false;}
+   const normalMagnitude=Math.max(Math.abs(vertices[o+3]),Math.abs(vertices[o+4]),Math.abs(vertices[o+5]));
+   if(normalMagnitude!==0&&(normalMagnitude<RAW_MIN||normalMagnitude>RAW_MAX))rawNormalRange=false;
+  }
+  let degenerateTriangles=0;
+  for(let i=0;i<indices.length;i+=3) {
+   for(let j=0;j<3;j++)if(indices[i+j]>=vertexCount)throw new Error(`Triangle ${i/3} references invalid vertex ${indices[i+j]}.`);
+   const a=indices[i]*10,b=indices[i+1]*10,c=indices[i+2]*10;
+   const ux=vertices[b]-vertices[a],uy=vertices[b+1]-vertices[a+1],uz=vertices[b+2]-vertices[a+2];
+   const vx=vertices[c]-vertices[a],vy=vertices[c+1]-vertices[a+1],vz=vertices[c+2]-vertices[a+2];
+   if(uy*vz-uz*vy===0&&uz*vx-ux*vz===0&&ux*vy-uy*vx===0)degenerateTriangles++;
+  }
+  // Validate absolute bounds with tolerance for float32 positions and cancellation at large origins.
+  for(let j=0;j<3;j++) {
+   const min=origin[j]+lo[j], max=origin[j]+hi[j];
+   const tolerance=Math.max(1e-6,Math.max(Math.abs(lo[j]),Math.abs(hi[j]))*2e-6,Math.max(Math.abs(origin[j]),Math.abs(bounds[j]),Math.abs(bounds[j+3]))*Number.EPSILON*8);
+   if(!Number.isFinite(min)||!Number.isFinite(max)||min<bounds[j]-tolerance||max>bounds[j+3]+tolerance) throw new Error('Vertex positions fall outside declared bounds.');
+  }
+  // Derive camera bounds from actual relative vertices: absolute bounds lose small extents at huge origins.
+  const center = lo.map((v,j)=>v+(hi[j]-v)/2);
+  const extent = lo.map((v,j)=>hi[j]-v);
+  const radius = Math.hypot(...extent)/2;
+  if (!(radius>0) || !Number.isFinite(radius)) throw new Error('Mesh has zero or invalid spatial extent.');
+  if(degenerateTriangles===triangleCount)throw new Error('All mesh triangles have zero area. No surface can be displayed.');
+  return {buffer,byteOffset,byteLength,sharedTypedViews,vertexCount,triangleCount,origin,bounds,vertices,indices,center,extent,radius,hasTransparency,degenerateTriangles,rawPositionRange,rawNormalRange};
+ }
+ function decodeFrame(frame){
+  if(!(frame instanceof ArrayBuffer)||frame.byteLength<12)throw new Error('Browser converter returned an unsupported mesh frame.');
+  const bytes=new Uint8Array(frame),header=new DataView(frame),format=new TextDecoder().decode(bytes.subarray(0,8));
+  if(format!=='STWEB001'&&format!=='STWEB002')throw new Error('Browser converter returned an unsupported mesh frame.');
+  const jsonLength=header.getUint32(8,true),jsonEnd=12+jsonLength,aligned=format==='STWEB002',offset=aligned?Math.ceil(jsonEnd/8)*8:jsonEnd;
+  if(offset>=frame.byteLength)throw new Error('Browser converter returned an incomplete mesh frame.');
+  if(aligned)for(let i=jsonEnd;i<offset;i++)if(bytes[i]!==0)throw new Error('Browser converter returned unsupported alignment padding.');
+  const report=JSON.parse(new TextDecoder().decode(bytes.subarray(12,jsonEnd))),length=frame.byteLength-offset;
+  return {buffer:aligned?frame:frame.slice(offset),byteOffset:aligned?offset:0,byteLength:length,report,
+   handoff:{frame_format:format,frame_bytes:frame.byteLength,mesh_bytes:length,retained_buffer_bytes:aligned?frame.byteLength:length,retained_prefix_bytes:aligned?offset:0,copied_mesh_bytes:aligned?0:length,avoided_mesh_copy_bytes:aligned?length:0,
+    note:'Main-thread mesh extraction only. Wasm encoding/binding copies, JSON decoding, endian/alignment decoding and GPU upload are separate.'}};
+ }
+ function prepare(mesh) {
+  const vertices = new Float32Array(mesh.vertices.length);
+  vertices.set(mesh.vertices);
+  const scale = 1/mesh.radius;
+  for(let i=0;i<mesh.vertexCount;i++) {
+   for(let j=0;j<3;j++) vertices[i*10+j]=(vertices[i*10+j]-mesh.center[j])*scale;
+   const o=i*10+3,length=Math.hypot(vertices[o],vertices[o+1],vertices[o+2]);
+   if(length>0)for(let j=0;j<3;j++)vertices[o+j]/=length;
+   else {vertices[o]=0;vertices[o+1]=0;vertices[o+2]=1;}
+  }
+  return vertices;
+ }
+ function prepareUpload(mesh){
+  const scale=Math.fround(1/mesh.radius),bytes=mesh.vertices.byteLength;
+  const reason=!mesh.rawPositionRange?'coordinate-range':!mesh.rawNormalRange?'normal-range':!mesh.center.every(v=>Math.fround(v)===v)?'center-precision':!Number.isFinite(scale)||scale<RAW_MIN||scale>RAW_MAX?'scale-range':null;
+  const raw=reason===null;
+  return {vertices:raw?mesh.vertices:prepare(mesh),raw,center:raw?mesh.center:[0,0,0],scale:raw?scale:1,
+   metadata:{strategy:raw?'shared-source':'cpu-normalized',source_vertex_bytes:bytes,allocated_vertex_bytes:raw?0:bytes,avoided_vertex_bytes:raw?bytes:0,fallback_reason:reason,
+    note:'Preparation allocation only; source, GPU buffers, upload staging and optional transparency/edge arrays are separate. Shader normalization is not bit-identical to CPU arithmetic.'}};
+ }
+ function renderPlan(mesh,vertices,raw=false) {
+  if(!mesh.hasTransparency)return {indices:mesh.indices,opaqueCount:mesh.indices.length,translucentCount:0};
+  let opaqueCount=0;
+  const opaque=t=>vertices[mesh.indices[t]*10+9]===1&&vertices[mesh.indices[t+1]*10+9]===1&&vertices[mesh.indices[t+2]*10+9]===1;
+  for(let t=0;t<mesh.indices.length;t+=3)if(opaque(t))opaqueCount+=3;
+  const count=(mesh.indices.length-opaqueCount)/3,indices=new Uint32Array(mesh.indices.length),triangles=new Uint32Array(count),centers=new Float32Array(count*3);
+  let o=0,a=0;const scale=1/mesh.radius;
+  for(let t=0;t<mesh.indices.length;t+=3){
+   if(opaque(t)){indices.set(mesh.indices.subarray(t,t+3),o);o+=3;}
+   else {triangles[a]=t;indices.set(mesh.indices.subarray(t,t+3),opaqueCount+a*3);for(let j=0;j<3;j++){let sum=0;for(let k=0;k<3;k++){const value=vertices[mesh.indices[t+k]*10+j];sum+=raw?Math.fround((value-mesh.center[j])*scale):value;}centers[a*3+j]=sum/3;}a++;}
+  }
+  return {indices,opaqueCount,translucentCount:count*3,triangles,centers,depths:new Float64Array(count),order:Uint32Array.from({length:count},(_,i)=>i),sorted:new Uint32Array(count*3),back:null};
+ }
+ function sortTransparency(plan,source,back){
+  if(!plan.translucentCount||plan.back&&back.every((v,i)=>v===plan.back[i]))return false;
+  for(let i=0;i<plan.order.length;i++)plan.depths[i]=plan.centers[i*3]*back[0]+plan.centers[i*3+1]*back[1]+plan.centers[i*3+2]*back[2];
+  // The eye lies along +back; smaller projected coordinates are farther away.
+  plan.order.sort((a,b)=>plan.depths[a]-plan.depths[b]||a-b);
+  for(let i=0;i<plan.order.length;i++){const t=plan.triangles[plan.order[i]];plan.sorted[i*3]=source[t];plan.sorted[i*3+1]=source[t+1];plan.sorted[i*3+2]=source[t+2];}
+  plan.back=[...back];return true;
+ }
+ return Object.freeze({parse,decodeFrame,prepare,prepareUpload,renderPlan,sortTransparency,MAX_BYTES});
+})();
+</script>
+<script>
+/*__STEPFAST_WASM__*/
+</script>
+<script>
+/*__STEPFAST_EMBED__*/
+</script>
+<script>
+(() => {
+ 'use strict';
+ const $=id=>document.getElementById(id), canvas=$('canvas');
+ const number=new Intl.NumberFormat('en-US'), ms=v=>`${v.toFixed(2)} ms`;
+ let gl,program,vao,vbo,ibo,edgeBuffer,uniforms,mesh=null,metadata={},fileName='',edgeCount=0,renderPlan=null,stepWorker=null,preparationStats=null,handoffStats=null;
+ let pending=false,showStats=true,showEdges=false,orthographic=false,lost=false,loadSerial=0,edgeBusy=false;
+ let azimuth=-.72,elevation=.55,distance=3.7,pan=[0,0,0],drag=null,benchmark=null,firstFrame=null;
+ const timings={},pointers=new Map(),FOV=Math.PI/4;
+ const wasmBundle=window.STEPFAST_WASM,canOpenSTEP=!!(wasmBundle&&typeof wasmBundle.glue==='string'&&typeof wasmBundle.base64==='string'&&typeof Worker==='function'&&typeof WebAssembly==='object'),MAX_STEP_BYTES=64*1024*1024;
+ function status(message,error=false,details=''){$('status-message').textContent=message;$('status').style.display=message?'block':'none';$('status').classList.toggle('error',error);$('status-details-text').textContent=details;$('status-details').classList.toggle('hidden',!details);$('status-details').open=false;}
+ function setText(id,value){$(id).textContent=value;}
+ function fail(error){status(error instanceof Error?error.message:String(error),true);}
+ function failImport(name,error){status(`Could not convert ${name}\nUse the native converter for this model.`,true,error instanceof Error?error.message:String(error));}
+ const vertexSource=`#version 300 es
+ precision highp float;
+ layout(location=0) in vec3 position; layout(location=1) in vec3 normal; layout(location=2) in vec4 color;
+ uniform mat4 viewProjection; uniform bool rawAttributes; uniform vec3 meshCenter; uniform float meshScale; out vec3 vNormal; out vec4 vColor;
+ void main(){
+  vec3 p=position;vNormal=normal;
+  if(rawAttributes){p=(position-meshCenter)*meshScale;float magnitude=max(max(abs(normal.x),abs(normal.y)),abs(normal.z));vNormal=magnitude>0.0?normalize(normal/magnitude):vec3(0.0,0.0,1.0);}
+  gl_Position=viewProjection*vec4(p,1.0);vColor=color;}`;
+ const fragmentSource=`#version 300 es
+ precision highp float;
+ in vec3 vNormal; in vec4 vColor; uniform bool edge; out vec4 outColor;
+ vec3 linear(vec3 c){return mix(c/12.92,pow((c+0.055)/1.055,vec3(2.4)),step(vec3(0.04045),c));}
+ vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),c));}
+ void main(){if(edge){outColor=vec4(0.025,0.06,0.09,1.0);return;}
+ vec3 n=length(vNormal)>0.000001?normalize(vNormal):vec3(0.0,0.0,1.0);if(!gl_FrontFacing)n=-n;
+ float key=max(dot(n,normalize(vec3(-0.45,-0.5,0.8))),0.0);
+ float fill=max(dot(n,normalize(vec3(0.6,0.4,0.25))),0.0);
+ float ambient=0.40+0.12*n.z;
+ vec3 base=linear(vColor.rgb);vec3 lit=base*(ambient+0.55*key+0.18*fill);
+ outColor=vec4(srgb(max(lit,vec3(0.0))),vColor.a);}`;
+ function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const error=gl.getShaderInfoLog(s);gl.deleteShader(s);throw new Error(`Shader compilation failed: ${error}`);}return s;}
+ function initGL(){
+  gl=canvas.getContext('webgl2',{antialias:true,alpha:false,depth:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
+  if(!gl)throw new Error('WebGL 2 is unavailable. Try a browser with hardware-accelerated WebGL 2 enabled.');
+  const vs=shader(gl.VERTEX_SHADER,vertexSource),fs=shader(gl.FRAGMENT_SHADER,fragmentSource);
+  program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(`Shader linking failed: ${gl.getProgramInfoLog(program)}`);
+  uniforms={vp:gl.getUniformLocation(program,'viewProjection'),edge:gl.getUniformLocation(program,'edge'),raw:gl.getUniformLocation(program,'rawAttributes'),center:gl.getUniformLocation(program,'meshCenter'),scale:gl.getUniformLocation(program,'meshScale')};
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.clearColor(.044,.067,.103,1);
+ }
+ function freeGPU(){if(vao)gl.deleteVertexArray(vao);if(vbo)gl.deleteBuffer(vbo);if(ibo)gl.deleteBuffer(ibo);if(edgeBuffer)gl.deleteBuffer(edgeBuffer);vao=vbo=ibo=edgeBuffer=null;edgeCount=0;}
+ function upload(preparation){
+  // Build replacement resources first so a failed upload cannot destroy the current model.
+  const vertices=preparation.vertices,nextPlan=STEPFAST_MESH.renderPlan(mesh,vertices,preparation.raw);
+  const nextVao=gl.createVertexArray(),nextVbo=gl.createBuffer(),nextIbo=gl.createBuffer();
+  gl.bindVertexArray(nextVao);gl.bindBuffer(gl.ARRAY_BUFFER,nextVbo);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,nextIbo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,nextPlan.indices,nextPlan.translucentCount?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
+  for(const [loc,size,offset] of [[0,3,0],[1,3,12],[2,4,24]]){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,40,offset);}
+  const error=gl.getError();
+  if(error!==gl.NO_ERROR){gl.deleteVertexArray(nextVao);gl.deleteBuffer(nextVbo);gl.deleteBuffer(nextIbo);throw new Error(`GPU upload failed (WebGL error ${error}). Try a smaller mesh.`);}
+  freeGPU();vao=nextVao;vbo=nextVbo;ibo=nextIbo;renderPlan=nextPlan;gl.bindVertexArray(null);
+  gl.useProgram(program);gl.uniform1i(uniforms.raw,preparation.raw?1:0);gl.uniform3f(uniforms.center,...preparation.center);gl.uniform1f(uniforms.scale,preparation.scale);
+  // Do not retain the preparation object: CPU fallback vertices may be collected
+  // after upload. Only small allocation metadata remains alongside the source.
+  preparationStats=preparation.metadata;
+ }
+ function coverageText(meta){
+  const lines=[],details=[];let warning=false;
+  const cov=meta&&typeof meta.coverage==='object'&&meta.coverage!==null?meta.coverage:null;
+  const authored=meta.quality?.geometry_source==='authored_tessellation',surface=['planar_surface','bicubic_surface'].includes(meta.geometry?.kind);
+  const text=value=>typeof value==='string'?value:JSON.stringify(value,null,2);
+  const warnings=Array.isArray(meta.warnings)?meta.warnings:[],diagnostics=Array.isArray(meta.diagnostics)?meta.diagnostics:[];
+  const geometryStatus=meta.status==='failed'?'failed':['complete','partial','failed'].includes(meta.geometry_status)?meta.geometry_status:meta.status;
+  const appearanceWarnings=Array.isArray(meta.appearance?.warnings)?meta.appearance.warnings:[];
+  if(warnings.length)details.push('Warnings\n'+warnings.map(text).join('\n\n'));
+  if(diagnostics.length)details.push('Diagnostics\n'+diagnostics.map(text).join('\n\n'));
+  if(appearanceWarnings.length)details.push('Appearance warnings\n'+appearanceWarnings.map(text).join('\n\n'));
+  if(geometryStatus==='partial'||geometryStatus==='failed'){lines.push(`Geometry status: ${geometryStatus}`);warning=true;}
+  if(cov){
+   for(const key of ['warning','message','summary','note'])if(typeof cov[key]==='string')details.push(`Coverage ${key}\n${cov[key]}`);
+   if(authored){
+    const imported=cov.authored_triangle_items_imported,total=cov.authored_triangle_items_total;
+    if(Number.isFinite(imported)&&Number.isFinite(total)){lines.push(`${number.format(imported)} / ${number.format(total)} source mesh items loaded`);if(imported<total)warning=true;}
+    const triangles=cov.authored_triangles_imported,triangleTotal=cov.authored_triangles_total;
+    if(Number.isFinite(triangles)&&Number.isFinite(triangleTotal)){lines.push(`${number.format(triangles)} / ${number.format(triangleTotal)} source triangles loaded`);if(triangles<triangleTotal)warning=true;}
+   }else{
+    const supported=cov.faces_meshed??cov.supported_faces??cov.supportedFaces??cov.meshed_faces??cov.meshedFaces;
+    const total=cov.faces_total??cov.total_faces??cov.totalFaces;
+    if(Number.isFinite(supported)&&Number.isFinite(total)){lines.push(`${number.format(supported)} / ${number.format(total)} faces tessellated`);if(supported<total)warning=true;}
+    if(surface&&Number.isFinite(cov.open_shells)&&Number.isFinite(cov.closed_shells)){const shells=cov.open_shells+cov.closed_shells;lines.push(`${number.format(shells)} source shell${shells===1?'':'s'} (${number.format(cov.open_shells)} open, ${number.format(cov.closed_shells)} closed)`);}
+   }
+   if(cov.complete===false||cov.is_complete===false){lines.push('Geometry coverage is incomplete.');warning=true;}
+   if(cov.faces_failed>0||cov.translation_errors>0){lines.push(`${cov.faces_failed??0} failed faces; ${cov.translation_errors??0} translation errors.`);warning=true;}
+   if(cov.warning){lines.push('Coverage warning · see Source details.');warning=true;}
+   if(Array.isArray(cov.unsupported)&&cov.unsupported.length){lines.push(`${number.format(cov.unsupported.length)} unsupported coverage items · see Source details.`);details.push('Unsupported coverage\n'+cov.unsupported.map(text).join('\n\n'));warning=true;}
+  }
+  if(Array.isArray(meta.unsupported)&&meta.unsupported.length){lines.push(`${number.format(meta.unsupported.length)} unsupported source items · see Source details.`);details.push('Unsupported source items\n'+meta.unsupported.map(text).join('\n\n'));warning=true;}
+  const complete=geometryStatus!=='failed'&&(geometryStatus==='complete'||cov&&(cov.complete===true||cov.is_complete===true));
+  if(!lines.length)lines.push(complete?'Converter reports complete geometry coverage.':'Geometry coverage not supplied. A displayed mesh does not establish STEP completeness.');
+  if(meta.appearance?.complete===false){lines.push('Appearance is approximate · see Source details.');warning=true;if(!appearanceWarnings.length)details.push('Appearance\nSaved document appearance is not fully reproduced.');}
+  if(surface)details.push('Surface geometry\n'+text(meta.geometry));
+  if(['polynomial_bicubic_brep','positive_rational_bicubic_brep'].includes(meta.quality?.geometry_source)){lines.push(`Certified sheet distance bound ≈ ${Number(meta.quality.distance_bound_mm.toPrecision(4))} mm; local normal bound ≈ ${Number(meta.quality.normal_diameter_bound_radians.toPrecision(4))} rad.`);details.push('Surface quality bounds\n'+text(meta.quality));}
+  if(authored){lines.push('Authored tessellation; source accuracy unknown. Requested deflections were not applied.');details.push('Authored mesh quality\n'+text(meta.quality));warning=true;}
+  const native=meta.cache?.status==='hit'?meta.cache.source_native:meta.native;
+  const nativeWarnings=(native?.load_warnings??0)+(native?.transfer_warnings??0);
+  if(nativeWarnings>0){lines.push(`${number.format(nativeWarnings)} native import warning${nativeWarnings===1?'':'s'} · see Source details.`);details.push(`Native warning counts\nLoad: ${native.load_warnings??0}\nTransfer: ${native.transfer_warnings??0}`);warning=true;}
+  if(warnings.length){lines.push(`${number.format(warnings.length)} source warning${warnings.length===1?'':'s'} · see Source details.`);warning=true;}
+  if(mesh.hasTransparency){lines.push('Transparency is approximate; intersecting surfaces may sort incorrectly.');warning=true;}
+  if(mesh.degenerateTriangles){lines.push(`${number.format(mesh.degenerateTriangles)} zero-area triangles are present in this mesh.`);warning=true;}
+  $('coverage').textContent=lines.join('\n');$('coverage').style.whiteSpace='pre-line';$('coverage').className=warning?'warning':complete?'ok':'';
+  $('source-details-text').textContent=details.join('\n\n');$('source-details').classList.toggle('hidden',!details.length);$('source-details').open=false;
+ }
+ function displayStats(){
+  setText('filename',fileName);document.title=`${fileName} · STEPfast`;
+  setText('vertices',number.format(mesh.vertexCount));setText('triangles',number.format(mesh.triangleCount));setText('bytes',`${(mesh.byteLength/1048576).toFixed(2)} MiB`);
+  const units=typeof metadata.units==='string'?metadata.units:metadata.tool==='stepfast'?'mm':'(model units)';
+  setText('model-size',`Extents ${mesh.extent.map(v=>Number(v.toPrecision(5)).toLocaleString('en-US')).join(' × ')} ${units}`);
+  const cacheHit=metadata.cache?.status==='hit',native=cacheHit?metadata.cache.source_native:metadata.native,time=cacheHit?metadata.cache.source_timings_ms:metadata.timings_ms,settings=metadata.settings,browser=metadata.browser_timings_ms;
+  const authored=metadata.quality?.geometry_source==='authored_tessellation';
+  const attempts=Object.entries(time??{}).filter(([key,value])=>key.endsWith('_attempt')&&Number.isFinite(value));
+  const rustAttempts=!browser&&!authored&&!native&&attempts.length>0,attemptMs=attempts.reduce((sum,[,value])=>sum+value,0);
+  const fmt=v=>Number.isFinite(v)?ms(v):'—';
+  $('cache-badge').classList.toggle('hidden',!cacheHit);
+  if(cacheHit)setText('cache-badge',`Cached mesh · lookup ${fmt(metadata.timings_ms?.cache_lookup)} · ready ${fmt(metadata.timings_ms?.load_to_validated_mesh)}`);
+  $('conversion').classList.toggle('hidden',!native&&!time&&!browser);
+  const operation=authored?'import':'conversion',threemf=metadata.format==='3mf',sourceFormat=threemf?'3MF':'STEP';
+  setText('conversion-title',browser?`${sourceFormat} ${operation} · browser worker`:cacheHit?`Original ${operation} · reused from cache`:`${sourceFormat} ${operation} · CLI`);
+  setText('read-label',threemf?'ZIP / XML / mesh':browser?'Module startup':authored?'Read / index':'Read / transfer');setText('mesh-label',threemf?'Validate / measure':authored?(browser?'Import / encode':'Import / validate'):browser?'Convert / encode':rustAttempts?'Geometry attempts':'Tessellation');setText('total-label',browser?'Worker elapsed':'Validated mesh');
+  setText('cli-read',threemf?fmt(time?.import_3mf):browser?fmt(browser.module_init):authored?`${fmt(time?.read)} / ${fmt(time?.index)}`:`${fmt(native?.read_ms??time?.read)} / ${fmt(native?.transfer_ms)}`);
+  setText('cli-mesh',threemf?fmt(time?.validate_measure):browser?fmt(browser.convert_and_encode):fmt(authored?time?.stored_attempt:rustAttempts?attemptMs:native?.mesh_ms));setText('cli-total',fmt(browser?.worker_elapsed??time?.load_to_validated_mesh));
+  const quality=authored?'Authored tessellation; source accuracy unknown. Requested deflections were not applied. ':settings?`Chordal deflection ${settings.linear_deflection} mm; angular ${settings.angular_deflection} rad. `:'';
+  setText('cli-settings',quality+(browser?(authored?'Import ran locally in a fresh worker. Startup includes module decoding and compilation; import includes STEP parsing, authored triangle validation and mesh encoding.':'Conversion ran locally in a fresh worker. Startup includes module decoding and compilation; conversion includes STEP parsing, tessellation, validation and mesh encoding.'):cacheHit?'These are the original computation timings, not this cache hit. Lookup and readiness above describe the later CLI invocation; browser display timings are below.':authored?'Import measurements were recorded by the CLI before this page opened.':'Conversion measurements were recorded by the CLI before this page opened.'));
+  coverageText(metadata);$('empty').classList.add('hidden');$('panel').classList.toggle('hidden',!showStats);
+  for(const id of ['fit','projection','edges','save','benchmark'])$(id).disabled=false;
+  for(const id of ['validate','prepare','upload'])setText(id,ms(timings[id]));setText('first-frame','…');
+  setText('draw-timing','—');setText('frame-timing','—');
+ }
+ function cancelBenchmark(reason){if(!benchmark)return;benchmark=null;$('benchmark').disabled=!mesh;$('benchmark').textContent='Benchmark 120 frames';if(reason)setText('benchmark-note',reason);}
+ function loadArrayBuffer(buffer,name='Mesh.sfmesh',meta={},started=performance.now(),byteOffset=0,byteLength=buffer.byteLength-byteOffset,handoff=null){
+  if(lost)throw new Error('The graphics context is recovering. Retry opening the mesh.');
+  cancelBenchmark();const start=performance.now(),next=STEPFAST_MESH.parse(buffer,byteOffset,byteLength),validated=performance.now();
+  const prepared=STEPFAST_MESH.prepareUpload(next),ready=performance.now(),previous=mesh;mesh=next;
+  try{upload(prepared);}catch(error){mesh=previous;throw error;}
+  timings.validate=validated-start;timings.prepare=ready-validated;timings.upload=performance.now()-ready;
+  delete timings.benchmark;delete timings.firstFrame;
+  metadata=meta&&typeof meta==='object'?meta:{};handoffStats=handoff;fileName=String(name).slice(0,500);showEdges=false;$('edges').setAttribute('aria-pressed','false');
+  firstFrame={started,serial:loadSerial};displayStats();fit();status('');
+ }
+ function nextPaint(){return new Promise(resolve=>requestAnimationFrame(()=>resolve()));}
+ function stopStepWorker(){if(stepWorker){stepWorker.worker.terminate();URL.revokeObjectURL(stepWorker.url);stepWorker=null;}$('cancel-open').classList.add('hidden');}
+ // Serialized into a Blob with this build's trusted generated wasm-bindgen glue.
+ // All module bytes arrive from the embedded bundle; initSync makes no request.
+ function browserWorker(){
+  self.onmessage=event=>{
+   try{
+    const started=performance.now(),{base64,buffer,linear,angular}=event.data;
+    const decoded=atob(base64),module=new Uint8Array(decoded.length);for(let i=0;i<decoded.length;i++)module[i]=decoded.charCodeAt(i);
+    wasm_bindgen.initSync({module});const initialized=performance.now();
+    const result=wasm_bindgen.mesh_step(new Uint8Array(buffer),linear,angular),done=performance.now();
+    const output=result.byteOffset===0&&result.byteLength===result.buffer.byteLength?result.buffer:result.buffer.slice(result.byteOffset,result.byteOffset+result.byteLength);
+    self.postMessage({kind:'mesh',buffer:output,timings:{module_init:initialized-started,convert_and_encode:done-initialized,worker_elapsed:done-started}},[output]);
+   }catch(error){self.postMessage({kind:'error',message:error instanceof Error?error.message:String(error)});}
+  };
+ }
+ function convertStep(buffer,name,serial,started){
+  const script=wasmBundle.glue+'\n;('+browserWorker.toString()+')();';
+  const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));let worker;
+  try{worker=new Worker(url);}catch(error){URL.revokeObjectURL(url);throw error;}
+  stepWorker={worker,url};$('cancel-open').classList.remove('hidden');
+  worker.onerror=event=>{if(serial!==loadSerial)return;stopStepWorker();failImport(name,new Error(`Local STEP worker failed (${event.message||'browser execution unavailable'}).`));};
+  worker.onmessage=event=>{
+   if(serial!==loadSerial)return;stopStepWorker();
+   try{
+    const message=event.data;if(message.kind==='error')throw new Error(message.message);
+    const decoded=STEPFAST_MESH.decodeFrame(message.buffer),report=decoded.report;
+    if(report.status!=='complete')throw new Error('Browser conversion did not establish complete geometry coverage. Use the native converter.');
+    report.browser_timings_ms=message.timings;report.browser_module={hash:wasmBundle.module_hash,bytes:wasmBundle.module_bytes};
+    loadArrayBuffer(decoded.buffer,name,report,started,decoded.byteOffset,decoded.byteLength,decoded.handoff);
+   }catch(error){failImport(name,error);}
+  };
+  worker.postMessage({base64:wasmBundle.base64,buffer,linear:.1,angular:.3},[buffer]);
+ }
+ async function openFile(file){
+  cancelBenchmark('Benchmark stopped while opening another file.');
+  stopStepWorker();
+  const serial=++loadSerial,started=performance.now();
+  const isStep=/\.(step|stp)$/i.test(file.name),isMesh=/\.sfmesh$/i.test(file.name);
+  if(!isStep&&!isMesh){fail(new Error('Open a .sfmesh, .step or .stp file.'));return;}
+  if(isStep&&!canOpenSTEP){failImport(file.name,new Error('This page has no embedded browser converter. Use “stepfast view model.step output.html” from a build with browser support, or open a .sfmesh.'));return;}
+  if(file.size>(isStep?MAX_STEP_BYTES:STEPFAST_MESH.MAX_BYTES)){if(isStep)failImport(file.name,new Error('Browser STEP import is limited to 64 MiB. Use the native converter for larger models.'));else fail(new Error('Mesh exceeds the 512 MiB limit.'));return;}
+  status(`Reading ${file.name}…`);
+  try{await nextPaint();const buffer=await file.arrayBuffer();if(serial!==loadSerial)return;if(isStep){status(`Converting ${file.name} locally…`);convertStep(buffer,file.name,serial,started);}else loadArrayBuffer(buffer,file.name,{},started);}catch(error){if(serial===loadSerial){stopStepWorker();if(isStep)failImport(file.name,error);else fail(error);}}
+ }
+ function fit(){azimuth=-.72;elevation=.55;pan=[0,0,0];const aspect=Math.max(1,canvas.clientWidth)/Math.max(canvas.clientHeight,1);const angle=Math.atan(Math.tan(FOV/2)*Math.min(1,aspect));distance=1.2/Math.sin(angle);requestDraw();}
+ function basis(){const ce=Math.cos(elevation),se=Math.sin(elevation),ca=Math.cos(azimuth),sa=Math.sin(azimuth);return {back:[ce*sa,-ce*ca,se],right:[ca,sa,0],up:[-se*sa,se*ca,ce]};}
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ function multiply(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
+ function viewProjection(){
+  const {back,right,up}=basis(),eye=pan.map((v,i)=>v+back[i]*distance);
+  const view=new Float32Array([right[0],up[0],back[0],0,right[1],up[1],back[1],0,right[2],up[2],back[2],0,-dot(right,eye),-dot(up,eye),-dot(back,eye),1]);
+  const aspect=canvas.width/canvas.height,centerDepth=distance+dot(pan,back),near=Math.max(.0001,centerDepth-1.02),far=Math.max(near+2,centerDepth+1.02),p=new Float32Array(16);
+  if(orthographic){const half=distance*Math.tan(FOV/2);p[0]=1/(half*aspect);p[5]=1/half;p[10]=-2/(far-near);p[14]=-(far+near)/(far-near);p[15]=1;}
+  else{const f=1/Math.tan(FOV/2);p[0]=f/aspect;p[5]=f;p[10]=-(far+near)/(far-near);p[11]=-1;p[14]=-2*far*near/(far-near);}
+  return multiply(p,view);
+ }
+ function resize(){const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;cancelBenchmark('Benchmark stopped because canvas dimensions changed. Run again at the new size.');}setText('resolution',`${w} × ${h} · ${dpr.toFixed(1)}×`);}
+ function drawAxes(){const ctx=$('axes').getContext('2d'),{right,up,back}=basis();ctx.clearRect(0,0,152,152);ctx.lineWidth=3;ctx.font='bold 18px -apple-system,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const axes=[[1,0,0,'#df8a84','X'],[0,1,0,'#91c798','Y'],[0,0,1,'#83b6e2','Z']].sort((a,b)=>dot(a,back)-dot(b,back));for(const a of axes){const x=76+dot(a,right)*48,y=76-dot(a,up)*48;ctx.strokeStyle=a[3];ctx.fillStyle=a[3];ctx.beginPath();ctx.moveTo(76,76);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#142231';ctx.fillText(a[4],x,y+1);}}
+ function draw(){
+  resize();gl.depthMask(true);gl.disable(gl.BLEND);gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(!mesh||!vao)return;
+  gl.useProgram(program);gl.bindVertexArray(vao);gl.uniformMatrix4fv(uniforms.vp,false,viewProjection());gl.uniform1i(uniforms.edge,0);
+  if(showEdges){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);}
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);
+  if(renderPlan.opaqueCount)gl.drawElements(gl.TRIANGLES,renderPlan.opaqueCount,gl.UNSIGNED_INT,0);
+  if(renderPlan.translucentCount){
+   if(STEPFAST_MESH.sortTransparency(renderPlan,mesh.indices,basis().back))gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,renderPlan.opaqueCount*4,renderPlan.sorted);
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+   gl.drawElements(gl.TRIANGLES,renderPlan.translucentCount,gl.UNSIGNED_INT,renderPlan.opaqueCount*4);
+   gl.depthMask(true);gl.disable(gl.BLEND);
+  }
+  if(showEdges){gl.disable(gl.POLYGON_OFFSET_FILL);gl.uniform1i(uniforms.edge,1);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,edgeBuffer);gl.drawElements(gl.LINES,edgeCount,gl.UNSIGNED_INT,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);}
+  gl.bindVertexArray(null);drawAxes();
+ }
+ function percentile(values,f){const sorted=[...values].sort((a,b)=>a-b);return sorted[Math.ceil(f*sorted.length)-1];}
+ function tick(now){
+  pending=false;if(lost)return;
+  const start=performance.now();draw();const end=performance.now();
+  if(firstFrame){timings.firstFrame=end-firstFrame.started;setText('first-frame',ms(timings.firstFrame));firstFrame=null;}
+  if(benchmark){
+   if(benchmark.warmup-->0){benchmark.last=now;requestDraw();return;}
+   benchmark.cpu.push(end-start);if(benchmark.last!==null)benchmark.frames.push(now-benchmark.last);benchmark.last=now;
+   $('benchmark').textContent=`Measuring ${benchmark.cpu.length} / 120`;
+   if(benchmark.cpu.length>=120){
+    const result={cpuP50:percentile(benchmark.cpu,.5),cpuP95:percentile(benchmark.cpu,.95),frameP50:percentile(benchmark.frames,.5),frameP95:percentile(benchmark.frames,.95),width:canvas.width,height:canvas.height,triangles:mesh.triangleCount,edges:showEdges,projection:orthographic?'orthographic':'perspective',cpuSamples:benchmark.cpu,frameSamples:benchmark.frames};
+    timings.benchmark=result;setText('draw-timing',`${result.cpuP50.toFixed(2)} / ${result.cpuP95.toFixed(2)} ms`);setText('frame-timing',`${result.frameP50.toFixed(2)} / ${result.frameP95.toFixed(2)} ms`);cancelBenchmark();setText('benchmark-note','120 frames after 10 warmup frames. Draw = CPU submission; frame = refresh-limited interval. Timings include canvas sizing and orientation widget.');
+   }else requestDraw();
+  }
+ }
+ function requestDraw(){if(!pending&&!lost){pending=true;requestAnimationFrame(tick);}}
+ function interaction(){cancelBenchmark('Benchmark stopped because the view changed. Run again to measure a fixed view.');}
+ function panBy(dx,dy){const {right,up}=basis(),scale=2*distance*Math.tan(FOV/2)/Math.max(1,canvas.clientHeight);for(let j=0;j<3;j++)pan[j]+=(-dx*right[j]+dy*up[j])*scale;}
+ function zoom(delta){distance=Math.min(1e5,Math.max(.015,distance*Math.exp(Math.max(-1,Math.min(1,delta)))));}
+ async function toggleEdges(){
+  if(!mesh||edgeBusy||lost)return;interaction();
+  if(!showEdges&&!edgeBuffer){
+   if(mesh.triangleCount>3000000){status('Triangle edge overlay is limited to 3 million triangles to bound temporary memory use.');return;}
+   const activeMesh=mesh;edgeBusy=true;status('Preparing triangle edges…');await nextPaint();edgeBusy=false;if(mesh!==activeMesh||lost)return;interaction();const lines=new Uint32Array(mesh.triangleCount*6);
+   for(let t=0;t<mesh.triangleCount;t++){const o=t*3,i=t*6,a=mesh.indices[o],b=mesh.indices[o+1],c=mesh.indices[o+2];lines.set([a,b,b,c,c,a],i);}
+   edgeBuffer=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,edgeBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,lines,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bindVertexArray(null);
+   if(gl.getError()!==gl.NO_ERROR){gl.deleteBuffer(edgeBuffer);edgeBuffer=null;fail(new Error('Could not allocate triangle edge overlay.'));return;}edgeCount=lines.length;status('');
+  }
+  showEdges=!showEdges;$('edges').setAttribute('aria-pressed',String(showEdges));requestDraw();
+ }
+ function toggleProjection(){interaction();orthographic=!orthographic;setText('projection',orthographic?'Orthographic':'Perspective');$('projection').setAttribute('aria-pressed',String(orthographic));requestDraw();}
+ function capturePNG(){if(lost||!gl)throw new Error('Graphics are unavailable.');interaction();draw();return canvas.toDataURL('image/png');}
+ function savePNG(){try{const a=document.createElement('a');a.download=(fileName.replace(/\.[^.]*$/,'')||'stepfast')+'.png';a.href=capturePNG();a.click();}catch(error){fail(error);}}
+ $('file').addEventListener('change',event=>{if(event.target.files[0])openFile(event.target.files[0]);event.target.value='';});
+ $('cancel-open').onclick=()=>{++loadSerial;stopStepWorker();status('STEP import canceled.');};
+ $('stats-toggle').onclick=()=>{showStats=!showStats;$('panel').classList.toggle('hidden',!showStats||!mesh);$('stats-toggle').setAttribute('aria-pressed',String(showStats));};
+ $('fit').onclick=()=>{interaction();fit();};$('projection').onclick=toggleProjection;$('edges').onclick=()=>toggleEdges().catch(fail);$('save').onclick=savePNG;
+ $('benchmark').onclick=()=>{if(!mesh||benchmark||lost||edgeBusy)return;benchmark={warmup:10,cpu:[],frames:[],last:null};$('benchmark').disabled=true;setText('benchmark-note','Measuring a fixed view. Keep this tab visible; moving the camera cancels the run.');requestDraw();};
+ canvas.addEventListener('contextmenu',event=>event.preventDefault());
+ canvas.addEventListener('pointerdown',event=>{if(!mesh)return;interaction();canvas.focus();canvas.setPointerCapture(event.pointerId);pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});drag={x:event.clientX,y:event.clientY,pan:event.button!==0||event.shiftKey};});
+ canvas.addEventListener('pointermove',event=>{if(!pointers.has(event.pointerId)||!drag)return;interaction();const prior=pointers.get(event.pointerId),next={x:event.clientX,y:event.clientY};if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==event.pointerId)[1],before=Math.hypot(prior.x-other.x,prior.y-other.y),after=Math.hypot(next.x-other.x,next.y-other.y);if(before>0&&after>0)zoom(Math.log(before/after));panBy((next.x-prior.x)/2,(next.y-prior.y)/2);}else if(drag.pan||event.shiftKey)panBy(next.x-prior.x,next.y-prior.y);else{azimuth-=(next.x-prior.x)*.007;elevation=Math.max(-Math.PI/2+.001,Math.min(Math.PI/2-.001,elevation+(next.y-prior.y)*.007));}pointers.set(event.pointerId,next);requestDraw();});
+ function pointerEnd(event){pointers.delete(event.pointerId);if(!pointers.size)drag=null;}
+ canvas.addEventListener('pointerup',pointerEnd);canvas.addEventListener('pointercancel',pointerEnd);canvas.addEventListener('lostpointercapture',pointerEnd);
+ canvas.addEventListener('wheel',event=>{if(!mesh)return;event.preventDefault();interaction();const unit=event.deltaMode===1?16:event.deltaMode===2?canvas.clientHeight:1;zoom(event.deltaY*unit*.001);requestDraw();},{passive:false});
+ canvas.addEventListener('dblclick',()=>{if(mesh){interaction();fit();}});
+ document.addEventListener('keydown',event=>{if(!mesh||event.ctrlKey||event.metaKey||event.altKey||event.target.tagName==='INPUT')return;if(event.key.toLowerCase()==='f'){interaction();fit();}else if(event.key.toLowerCase()==='p')toggleProjection();else if(event.key.toLowerCase()==='w')toggleEdges().catch(fail);else return;event.preventDefault();});
+ let dragDepth=0;window.addEventListener('dragenter',event=>{event.preventDefault();if(event.dataTransfer.types.includes('Files')){$('drop').style.display='grid';dragDepth++;}});window.addEventListener('dragover',event=>event.preventDefault());window.addEventListener('dragleave',event=>{event.preventDefault();if(--dragDepth<=0){dragDepth=0;$('drop').style.display='none';}});window.addEventListener('drop',event=>{event.preventDefault();dragDepth=0;$('drop').style.display='none';if(event.dataTransfer.files[0])openFile(event.dataTransfer.files[0]);});
+ window.addEventListener('resize',()=>requestDraw());document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelBenchmark('Benchmark stopped because the tab became hidden. Keep it visible while measuring.');else requestDraw();});
+ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;pending=false;firstFrame=null;cancelBenchmark();$('benchmark').disabled=true;status('Graphics context lost. Waiting for the browser to restore it…',true);});
+ canvas.addEventListener('webglcontextrestored',()=>{try{vao=vbo=ibo=edgeBuffer=null;initGL();if(mesh)upload(STEPFAST_MESH.prepareUpload(mesh));lost=false;showEdges=false;$('benchmark').disabled=!mesh;$('edges').setAttribute('aria-pressed','false');status('Graphics restored.');requestDraw();}catch(error){lost=true;fail(error);}});
+ // Read-only diagnostics and explicit screenshot/load helpers for local validation and reproducible measurements.
+ window.STEPFAST_VIEWER=Object.freeze({parseMesh:STEPFAST_MESH.parse,loadArrayBuffer:(...args)=>{++loadSerial;stopStepWorker();return loadArrayBuffer(...args);},openFile,capturePNG,getStats:()=>({name:fileName,vertexCount:mesh?.vertexCount??0,triangleCount:mesh?.triangleCount??0,origin:mesh?.origin,bounds:mesh?.bounds,extent:mesh?.extent,timings:structuredClone(timings),metadata:structuredClone(metadata),preparation:structuredClone(preparationStats),handoff:structuredClone(handoffStats),opaqueTriangles:(renderPlan?.opaqueCount??0)/3,translucentTriangles:(renderPlan?.translucentCount??0)/3,browserStep:canOpenSTEP,stepImportActive:!!stepWorker,webgl:!!gl&&!lost}),getRenderState:()=>({azimuth,elevation,distance,pan:[...pan],orthographic,showEdges})});
+ try{
+  if(canOpenSTEP){setText('open-label','Open STEP / mesh');$('file').accept='.sfmesh,.step,.stp';setText('open-hint','Drop a STEP or .sfmesh file here. Supported STEP shapes convert locally in a worker; other geometry needs the native CLI.');setText('privacy-hint','No network requests. Files stay in this browser. STEP limit: 64 MiB; chordal deflection: 0.1 mm; angular: 0.3 rad.');setText('drop','Drop STEP or .sfmesh to inspect');}
+  initGL();requestDraw();
+  if(window.STEPFAST_EMBED){
+   const embed=window.STEPFAST_EMBED,started=performance.now(),serial=loadSerial;
+   if(typeof embed.base64!=='string'||embed.base64.length>Math.ceil(STEPFAST_MESH.MAX_BYTES/3)*4)throw new Error('Embedded mesh exceeds the 512 MiB limit or has invalid encoding.');
+   status('Decoding embedded mesh…');
+   setTimeout(()=>{if(serial!==loadSerial)return;try{const binary=atob(embed.base64);if(binary.length>STEPFAST_MESH.MAX_BYTES)throw new Error('Embedded mesh exceeds the 512 MiB limit.');const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);const meta=embed.metadata||{},name=meta.filename||meta.name||(typeof meta.input==='string'?meta.input.split(/[\\/]/).pop():null)||'Embedded mesh';loadArrayBuffer(bytes.buffer,name,meta,started);delete window.STEPFAST_EMBED;}catch(error){fail(error);}},0);
+  }
+ }catch(error){fail(error);}
+})();
+</script>
+</body>
+</html>

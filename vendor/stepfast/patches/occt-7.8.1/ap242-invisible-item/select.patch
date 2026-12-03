@@ -1,0 +1,82 @@
+--- a/src/StepVisual/StepVisual_InvisibleItem.cxx
++++ b/src/StepVisual/StepVisual_InvisibleItem.cxx
+@@ -1,3 +1,6 @@
++// STEPfast modification, 2026-10-02: add AP242 invisible-item SELECT alternatives
++// and typed accessors; original cases and object layout are retained.
++
+ // Copyright (c) 1999-2014 OPEN CASCADE SAS
+ //
+ // This file is part of Open CASCADE Technology software library.
+@@ -18,6 +21,8 @@
+ #include <StepVisual_PresentationLayerAssignment.hxx>
+ #include <StepVisual_PresentationRepresentation.hxx>
+ #include <StepVisual_StyledItem.hxx>
++#include <StepVisual_DraughtingCallout.hxx>
++#include <StepRepr_Representation.hxx>
+ 
+ StepVisual_InvisibleItem::StepVisual_InvisibleItem () {  }
+ 
+@@ -27,6 +32,9 @@
+ 	if (ent->IsKind(STANDARD_TYPE(StepVisual_StyledItem))) return 1;
+ 	if (ent->IsKind(STANDARD_TYPE(StepVisual_PresentationLayerAssignment))) return 2;
+ 	if (ent->IsKind(STANDARD_TYPE(StepVisual_PresentationRepresentation))) return 3;
++	// Keep the existing specific representation case before its general base.
++	if (ent->IsKind(STANDARD_TYPE(StepVisual_DraughtingCallout))) return 4;
++	if (ent->IsKind(STANDARD_TYPE(StepRepr_Representation))) return 5;
+ 	return 0;
+ }
+ 
+@@ -44,3 +52,13 @@
+ {
+ 	return GetCasted(StepVisual_PresentationRepresentation,Value());
+ }
++
++Handle(StepVisual_DraughtingCallout) StepVisual_InvisibleItem::DraughtingCallout () const
++{
++  return GetCasted(StepVisual_DraughtingCallout,Value());
++}
++
++Handle(StepRepr_Representation) StepVisual_InvisibleItem::Representation () const
++{
++  return GetCasted(StepRepr_Representation,Value());
++}
+--- a/src/StepVisual/StepVisual_InvisibleItem.hxx
++++ b/src/StepVisual/StepVisual_InvisibleItem.hxx
+@@ -1,3 +1,6 @@
++// STEPfast modification, 2026-10-02: add AP242 invisible-item SELECT alternatives
++// and typed accessors; original cases and object layout are retained.
++
+ // Created on: 1995-12-01
+ // Created by: EXPRESS->CDL V0.2 Translator
+ // Copyright (c) 1995-1999 Matra Datavision
+@@ -27,6 +30,8 @@
+ class StepVisual_StyledItem;
+ class StepVisual_PresentationLayerAssignment;
+ class StepVisual_PresentationRepresentation;
++class StepVisual_DraughtingCallout;
++class StepRepr_Representation;
+ 
+ 
+ 
+@@ -44,6 +49,8 @@
+   //! 1 -> StyledItem
+   //! 2 -> PresentationLayerAssignment
+   //! 3 -> PresentationRepresentation
++  //! 4 -> DraughtingCallout
++  //! 5 -> Representation (after the specific case 3)
+   //! 0 else
+   Standard_EXPORT Standard_Integer CaseNum (const Handle(Standard_Transient)& ent) const;
+   
+@@ -55,6 +62,12 @@
+   
+   //! returns Value as a PresentationRepresentation (Null if another type)
+   Standard_EXPORT Handle(StepVisual_PresentationRepresentation) PresentationRepresentation() const;
++
++  //! returns Value as a DraughtingCallout (Null if another type)
++  Standard_EXPORT Handle(StepVisual_DraughtingCallout) DraughtingCallout() const;
++
++  //! returns Value as a Representation (including representation subtypes)
++  Standard_EXPORT Handle(StepRepr_Representation) Representation() const;
+ 
+ 
+ 

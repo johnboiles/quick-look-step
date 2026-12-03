@@ -7,17 +7,22 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5F0000000000000000000081 /* LatestWorkScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0000000000000000000080 /* LatestWorkScheduler.swift */; };
+		5F0000000000000000000082 /* LatestWorkScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0000000000000000000080 /* LatestWorkScheduler.swift */; };
 		42E196DC2E25781E009F11FB /* QuickLookThumbnailing.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 42E196DB2E25781E009F11FB /* QuickLookThumbnailing.framework */; };
 		42E196DE2E25781E009F11FB /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 42E196DD2E25781E009F11FB /* Quartz.framework */; };
 		42E196E62E25781E009F11FB /* StepThumbnail.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 42E196D92E25781D009F11FB /* StepThumbnail.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		42E196F12E257832009F11FB /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 42E196DD2E25781E009F11FB /* Quartz.framework */; };
 		42E196FE2E257832009F11FB /* StepPreview.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 42E196F02E257832009F11FB /* StepPreview.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		42EF487C2E25818200C63E21 /* libfoxtrot_universal.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 42EF487B2E25818200C63E21 /* libfoxtrot_universal.a */; };
-		42EF487D2E25818200C63E21 /* libfoxtrot_universal.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 42EF487B2E25818200C63E21 /* libfoxtrot_universal.a */; };
-		42EF487E2E25818200C63E21 /* libfoxtrot_universal.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 42EF487B2E25818200C63E21 /* libfoxtrot_universal.a */; };
+		42EF487C2E25818200C63E21 /* libstepfast_ffi.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 42EF487B2E25818200C63E21 /* libstepfast_ffi.a */; };
+		42EF487D2E25818200C63E21 /* libstepfast_ffi.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 42EF487B2E25818200C63E21 /* libstepfast_ffi.a */; };
+		42EF487E2E25818200C63E21 /* libstepfast_ffi.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 42EF487B2E25818200C63E21 /* libstepfast_ffi.a */; };
 		42EF489F2E25C9A300C63E21 /* SceneBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42EF489E2E25C9A300C63E21 /* SceneBuilder.swift */; };
 		42EF48A02E25C9A300C63E21 /* SceneBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42EF489E2E25C9A300C63E21 /* SceneBuilder.swift */; };
 		42EF48A12E25C9A300C63E21 /* SceneBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42EF489E2E25C9A300C63E21 /* SceneBuilder.swift */; };
+		5F0000000000000000000011 /* libstepfast_occt.dylib in Embed STEPfast */ = {isa = PBXBuildFile; fileRef = 5F0000000000000000000001; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		5F0000000000000000000012 /* libstepfast_occt.dylib in Embed STEPfast */ = {isa = PBXBuildFile; fileRef = 5F0000000000000000000001; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		5F0000000000000000000013 /* libstepfast_occt.dylib in Embed STEPfast */ = {isa = PBXBuildFile; fileRef = 5F0000000000000000000001; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -50,18 +55,47 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5F0000000000000000000021 /* Embed STEPfast Host */ = {
+            isa = PBXCopyFilesBuildPhase;
+            buildActionMask = 2147483647;
+            dstPath = "";
+            dstSubfolderSpec = 10;
+            files = (5F0000000000000000000011, );
+            name = "Embed STEPfast Host";
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+		5F0000000000000000000022 /* Embed STEPfast Thumbnail */ = {
+            isa = PBXCopyFilesBuildPhase;
+            buildActionMask = 2147483647;
+            dstPath = "";
+            dstSubfolderSpec = 10;
+            files = (5F0000000000000000000012, );
+            name = "Embed STEPfast Thumbnail";
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+		5F0000000000000000000023 /* Embed STEPfast Preview */ = {
+            isa = PBXCopyFilesBuildPhase;
+            buildActionMask = 2147483647;
+            dstPath = "";
+            dstSubfolderSpec = 10;
+            files = (5F0000000000000000000013, );
+            name = "Embed STEPfast Preview";
+            runOnlyForDeploymentPostprocessing = 0;
+        };
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5F0000000000000000000080 /* LatestWorkScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatestWorkScheduler.swift; sourceTree = "<group>"; };
 		42E196C62E2577BA009F11FB /* QuickLookStep.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuickLookStep.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		42E196D92E25781D009F11FB /* StepThumbnail.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StepThumbnail.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		42E196DB2E25781E009F11FB /* QuickLookThumbnailing.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuickLookThumbnailing.framework; path = System/Library/Frameworks/QuickLookThumbnailing.framework; sourceTree = SDKROOT; };
 		42E196DD2E25781E009F11FB /* Quartz.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Quartz.framework; path = System/Library/Frameworks/Quartz.framework; sourceTree = SDKROOT; };
 		42E196F02E257832009F11FB /* StepPreview.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StepPreview.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		42EF487A2E25818200C63E21 /* foxtrot.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = foxtrot.h; sourceTree = "<group>"; };
-		42EF487B2E25818200C63E21 /* libfoxtrot_universal.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libfoxtrot_universal.a; sourceTree = "<group>"; };
+		42EF487A2E25818200C63E21 /* stepfast.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = stepfast.h; sourceTree = "<group>"; };
+		42EF487B2E25818200C63E21 /* libstepfast_ffi.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libstepfast_ffi.a; sourceTree = "<group>"; };
 		42EF487F2E25824600C63E21 /* Shared-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Shared-Bridging-Header.h"; sourceTree = "<group>"; };
 		42EF489E2E25C9A300C63E21 /* SceneBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneBuilder.swift; sourceTree = "<group>"; };
+		5F0000000000000000000001 /* libstepfast_occt.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; path = libstepfast_occt.dylib; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -120,7 +154,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				42EF487E2E25818200C63E21 /* libfoxtrot_universal.a in Frameworks */,
+				42EF487E2E25818200C63E21 /* libstepfast_ffi.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -128,7 +162,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				42EF487D2E25818200C63E21 /* libfoxtrot_universal.a in Frameworks */,
+				42EF487D2E25818200C63E21 /* libstepfast_ffi.a in Frameworks */,
 				42E196DC2E25781E009F11FB /* QuickLookThumbnailing.framework in Frameworks */,
 				42E196DE2E25781E009F11FB /* Quartz.framework in Frameworks */,
 			);
@@ -138,7 +172,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				42EF487C2E25818200C63E21 /* libfoxtrot_universal.a in Frameworks */,
+				42EF487C2E25818200C63E21 /* libstepfast_ffi.a in Frameworks */,
 				42E196F12E257832009F11FB /* Quartz.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -156,6 +190,7 @@
 				42E196C72E2577BA009F11FB /* Products */,
 				42EF487F2E25824600C63E21 /* Shared-Bridging-Header.h */,
 				42EF489E2E25C9A300C63E21 /* SceneBuilder.swift */,
+				5F0000000000000000000080 /* LatestWorkScheduler.swift */,
 			);
 			sourceTree = "<group>";
 		};
@@ -174,8 +209,9 @@
 			children = (
 				42E196DB2E25781E009F11FB /* QuickLookThumbnailing.framework */,
 				42E196DD2E25781E009F11FB /* Quartz.framework */,
-				42EF487A2E25818200C63E21 /* foxtrot.h */,
-				42EF487B2E25818200C63E21 /* libfoxtrot_universal.a */,
+				42EF487A2E25818200C63E21 /* stepfast.h */,
+				42EF487B2E25818200C63E21 /* libstepfast_ffi.a */,
+				5F0000000000000000000001 /* libstepfast_occt.dylib */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -190,6 +226,7 @@
 				42E196C22E2577BA009F11FB /* Sources */,
 				42E196C32E2577BA009F11FB /* Frameworks */,
 				42E196C42E2577BA009F11FB /* Resources */,
+				5F0000000000000000000021 /* Embed STEPfast Host */,
 				42E196EB2E25781E009F11FB /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -215,6 +252,7 @@
 				42E196D52E25781D009F11FB /* Sources */,
 				42E196D62E25781D009F11FB /* Frameworks */,
 				42E196D72E25781D009F11FB /* Resources */,
+				5F0000000000000000000022 /* Embed STEPfast Thumbnail */,
 			);
 			buildRules = (
 			);
@@ -237,6 +275,7 @@
 				42E196EC2E257832009F11FB /* Sources */,
 				42E196ED2E257832009F11FB /* Frameworks */,
 				42E196EE2E257832009F11FB /* Resources */,
+				5F0000000000000000000023 /* Embed STEPfast Preview */,
 			);
 			buildRules = (
 			);
@@ -324,6 +363,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				42EF48A02E25C9A300C63E21 /* SceneBuilder.swift in Sources */,
+				5F0000000000000000000081 /* LatestWorkScheduler.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -340,6 +380,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				42EF48A12E25C9A300C63E21 /* SceneBuilder.swift in Sources */,
+				5F0000000000000000000082 /* LatestWorkScheduler.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -489,7 +530,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookStep/QuickLookStep.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 1810;
 				DEVELOPMENT_TEAM = 62G85M9ZN5;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -504,7 +545,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)",
 				);
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.6.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.johnboiles.QuickLookStep;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -522,7 +563,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Developer ID Application";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 1810;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=macosx*]" = 62G85M9ZN5;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -538,7 +579,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)",
 				);
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.6.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.johnboiles.QuickLookStep;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -553,7 +594,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = StepThumbnail/StepThumbnail.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 1810;
 				DEVELOPMENT_TEAM = 62G85M9ZN5;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -569,7 +610,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)",
 				);
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.6.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.johnboiles.QuickLookStep.StepThumbnail;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -584,7 +625,7 @@
 				CODE_SIGN_ENTITLEMENTS = StepThumbnail/StepThumbnail.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Developer ID Application";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 1810;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=macosx*]" = 62G85M9ZN5;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -601,7 +642,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)",
 				);
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.6.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.johnboiles.QuickLookStep.StepThumbnail;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -616,7 +657,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = StepPreview/StepPreview.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 1810;
 				DEVELOPMENT_TEAM = 62G85M9ZN5;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -632,7 +673,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)",
 				);
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.6.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.johnboiles.QuickLookStep.StepPreview;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -647,7 +688,7 @@
 				CODE_SIGN_ENTITLEMENTS = StepPreview/StepPreview.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Developer ID Application";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 1810;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=macosx*]" = 62G85M9ZN5;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -664,7 +705,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)",
 				);
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.6.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.johnboiles.QuickLookStep.StepPreview;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

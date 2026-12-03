@@ -9,10 +9,17 @@ import Cocoa
 import Quartz
 import SceneKit
 
+@MainActor
 class PreviewViewController: NSViewController, QLPreviewingController {
 
     @IBOutlet var scnView: SCNView!
-    
+
+    private let loads = LatestWorkScheduler<SceneBuilder.PreviewResult>()
+    private var currentRequest: UUID?
+    private(set) var previewResult: SceneBuilder.PreviewResult?
+    private(set) var coverageNotice: CoverageNotice?
+    private(set) var coverageNoticeView = CoverageNoticeView(frame: .zero)
+
     override var nibName: NSNib.Name? {
         return NSNib.Name("PreviewViewController")
     }
@@ -21,25 +28,82 @@ class PreviewViewController: NSViewController, QLPreviewingController {
         super.loadView()
         scnView.allowsCameraControl = true
         scnView.backgroundColor = .clear
-        scnView.autoenablesDefaultLighting = true
+        scnView.autoenablesDefaultLighting = false
 
         addVersionWatermark()
+        installCoverageNotice()
     }
-
-    /*
-    func preparePreviewOfSearchableItem(identifier: String, queryString: String?) async throws {
-        // Implement this method and set QLSupportsSearchableItems to YES in the Info.plist of the extension if you support CoreSpotlight.
-
-        // Perform any setup necessary in order to prepare the view.
-        // Quick Look will display a loading spinner until this returns.
-    }
-    */
 
     func preparePreviewOfFile(at url: URL) async throws {
-        // Build the scene using our shared helper so that the preview and
-        // thumbnail use identical geometry, camera, and lighting.
-        let scene = try SceneBuilder.scene(for: url)
-        scnView.scene = scene
+        let identity = UUID()
+        currentRequest = identity
+        loads.cancel()
+        installCoverageNotice()
+        clearPreview()
+        let request = LatestWorkScheduler<SceneBuilder.PreviewResult>.Request()
+
+        // The token exists before installing the continuation, so cancellation
+        // before enqueue is also completed exactly once. Active native work
+        // keeps its security scope until it finishes; cancellation never aborts it.
+        let result: Result<SceneBuilder.PreviewResult, Error> = await withTaskCancellationHandler(operation: {
+            await withCheckedContinuation { continuation in
+                loads.submit(request, operation: {
+                    try autoreleasepool {
+                        let scoped = url.startAccessingSecurityScopedResource()
+                        defer {
+                            if scoped { url.stopAccessingSecurityScopedResource() }
+                        }
+                        return try SceneBuilder.preview(for: url)
+                    }
+                }, completion: { continuation.resume(returning: $0) })
+            }
+        }, onCancel: { request.cancel() })
+
+        // A previous request may finish after Quick Look selects another file.
+        // Neither its scene nor its error should replace the current preview.
+        do {
+            try Task.checkCancellation()
+            guard currentRequest == identity else { throw CancellationError() }
+            let preview = try result.get()
+            previewResult = preview
+            coverageNotice = preview.notice
+            coverageNoticeView.update(preview.notice)
+            scnView.scene = preview.scene
+            scnView.pointOfView = preview.scene.rootNode.childNode(withName: "camera", recursively: true)
+        } catch {
+            if currentRequest == identity { clearPreview() }
+            throw error
+        }
+    }
+
+    override func viewWillDisappear() {
+        super.viewWillDisappear()
+        currentRequest = nil
+        loads.cancel()
+        clearPreview()
+    }
+
+    private func clearPreview() {
+        previewResult = nil
+        coverageNotice = nil
+        coverageNoticeView.update(nil)
+        scnView?.scene = nil
+        scnView?.pointOfView = nil
+    }
+
+    private func installCoverageNotice() {
+        // Loading the nib can install the banner itself. Resolve the view before
+        // checking ownership so first preparation cannot add duplicate constraints.
+        let container: NSView = view
+        guard coverageNoticeView.superview == nil else { return }
+        coverageNoticeView.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(coverageNoticeView)
+        NSLayoutConstraint.activate([
+            coverageNoticeView.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 8),
+            coverageNoticeView.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -8),
+            coverageNoticeView.topAnchor.constraint(equalTo: container.topAnchor, constant: 8),
+            coverageNoticeView.heightAnchor.constraint(greaterThanOrEqualToConstant: CoverageNoticeView.minimumHeight)
+        ])
     }
 
     private func addVersionWatermark() {
@@ -60,7 +124,7 @@ class PreviewViewController: NSViewController, QLPreviewingController {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "0"
         let build = info?["CFBundleVersion"] as? String ?? "0"
-        return "QuickLookStep.app v\(version) (\(build))"
+        return "STEPfast test · QuickLookStep v\(version) (\(build))"
     }
 
 }

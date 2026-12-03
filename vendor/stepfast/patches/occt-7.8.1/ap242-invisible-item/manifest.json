@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "occt-7.8.1-ap242-invisible-item-v2-notices",
+  "occt_version": "7.8.1",
+  "archive": {
+    "root": "OCCT-7_8_1",
+    "url": "https://github.com/Open-Cascade-SAS/OCCT/archive/refs/tags/V7_8_1.tar.gz",
+    "sha256": "7321af48c34dc253bf8aae3f0430e8cb10976961d534d8509e72516978aa82f5"
+  },
+  "patch": {
+    "file": "select.patch",
+    "sha256": "d7b7fed9011a83cf3d9ee6c5d198b2c234e8647175db288ceb0dfe9016fedbc2"
+  },
+  "files": [
+    {
+      "path": "src/StepVisual/StepVisual_InvisibleItem.cxx",
+      "before_sha256": "2074ac2ee6ab2c1506dac804f3c2856cfdbd564d889f015c39c6c7f8aa2a6f4a",
+      "before_bytes": 1817,
+      "after_sha256": "abc9c69c61477143a32467ef38e63d46338c2d03a1bd89d6fe845445063fb25e",
+      "after_bytes": 2565
+    },
+    {
+      "path": "src/StepVisual/StepVisual_InvisibleItem.hxx",
+      "before_sha256": "e68dce4b2339198ff2dc26f17013baf70526ac7213a333ea07eb6e9f869f6f25",
+      "before_bytes": 2182,
+      "after_sha256": "c3ecce5293e7acc3204c32d5c93132d8330f5166ae9092b25b1503a088214d5a",
+      "after_bytes": 2787
+    }
+  ],
+  "selector_cases": {
+    "preserved": {
+      "1": "StyledItem",
+      "2": "PresentationLayerAssignment",
+      "3": "PresentationRepresentation"
+    },
+    "appended": {
+      "4": "DraughtingCallout",
+      "5": "Representation"
+    },
+    "specific_representation_before_general": true
+  },
+  "license": "OCCT LGPL-2.1 with OCCT exception; original notices retained and both modified files carry dated STEPfast change notices; see NOTICE.md"
+}
